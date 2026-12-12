@@ -172,6 +172,9 @@ const plugins = [vitePluginPublicPlatformConfig(), react(), tailwindcss(), jsxLo
 
 export default defineConfig({
   plugins,
+  // Root by default. Set VITE_BASE (for example "/sonuslab/") when the build is
+  // served from a subpath, as GitHub Pages does for project sites.
+  base: process.env.VITE_BASE ?? "/",
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),
