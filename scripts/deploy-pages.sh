@@ -32,13 +32,18 @@ trap cleanup EXIT
 
 git -C "$ROOT" worktree add --detach "$TMP" >/dev/null
 cd "$TMP"
-git checkout --orphan gh-pages-deploy >/dev/null 2>&1
+git checkout -q --orphan "pages-$(date +%s)"
 git rm -rf . >/dev/null 2>&1 || true
 find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 
 cp -R "$OUT"/. .
 touch .nojekyll
 cp index.html 404.html
+
+# index.html loads the Manus platform config script. There is no server on
+# Pages, so ship a tiny stub instead of a 404.
+mkdir -p api/platform
+echo 'window.__MANUS_CONFIG__ = window.__MANUS_CONFIG__ || {};' > api/platform/config.js
 
 git add -A
 git commit -q -m "Deploy SonusLab to GitHub Pages"
