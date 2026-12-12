@@ -1,0 +1,9 @@
+{
+  "routes": [
+    { "path": "/", "title": "Home" },
+    { "path": "/tutor", "title": "Voice tutor" },
+    { "path": "/lab", "title": "Audio-haptic lab" },
+    { "path": "/progress", "title": "Progress" },
+    { "path": "/settings", "title": "Settings" }
+  ]
+}
