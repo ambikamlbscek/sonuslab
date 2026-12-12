@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { audio } from "@/lib/audio";
 import { earcon, signalTrue } from "@/lib/feedback";
 import { supportsVibration } from "@/lib/haptics";
 import { speech } from "@/lib/speech";
@@ -238,6 +239,44 @@ export default function SettingsPage() {
               </span>
             </span>
           </label>
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={settings.keyClicks}
+              onChange={(event) => {
+                update({ keyClicks: event.target.checked });
+                if (event.target.checked) {
+                  earcon("toggleOn");
+                  audio.keyClick("char");
+                }
+              }}
+              className="mt-1 size-5 accent-[#ffc46b]"
+            />
+            <span>
+              <span className="block text-paper">Key clicks while typing</span>
+              <span className="block text-[1rem] text-muted">
+                A soft click for every character, a lower thunk for the space bar, a falling note for
+                backspace and a small chime for Enter. It tells you the box has focus and the key landed,
+                without waiting for a screen reader to spell it out.
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div className="mt-8">
+          <label htmlFor="typing-test" className="font-display text-sm uppercase tracking-[0.14em] text-amber">
+            Try it here
+          </label>
+          <input
+            id="typing-test"
+            type="text"
+            placeholder="Type a few words and listen…"
+            aria-describedby="typing-test-help"
+            className="mt-3 w-full rounded-2xl border border-hairline bg-ink px-5 py-4 text-paper placeholder:text-dim focus-visible:border-amber"
+          />
+          <p id="typing-test-help" className="mt-2 text-[1rem] text-muted">
+            Clicks only play while key clicks are on. Nothing you type here is saved.
+          </p>
         </div>
       </section>
 
@@ -266,6 +305,43 @@ export default function SettingsPage() {
             or press <span className="key">Shift</span>+<span className="key">C</span> anywhere
           </span>
         </div>
+      </section>
+
+      <section className="panel mt-6 p-6 sm:p-8" aria-labelledby="keys-heading">
+        <h2 id="keys-heading" className="font-display text-xl font-semibold">
+          Keyboard shortcuts
+        </h2>
+        <p className="mt-2 max-w-2xl text-[1rem] text-muted">
+          Every control works without a mouse. Press <span className="key">H</span> anywhere to hear this
+          list spoken.
+        </p>
+        <dl className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          {[
+            [["Space"], "Hold to talk in the tutor"],
+            [["Enter"], "Next step, or confirm an answer"],
+            [["Esc"], "Stop speech immediately"],
+            [["←", "→"], "Previous or next step"],
+            [["↑", "↓"], "Speech rate up or down"],
+            [["R"], "Repeat the current step"],
+            [["Q"], "Start the quick voice quiz"],
+            [["L"], "Listen for a spoken answer"],
+            [["S"], "Speak the lab result"],
+            [["1", "2", "3", "4", "5"], "Home, Tutor, Lab, Progress, Settings"],
+            [["Shift", "C"], "Audio-only curtain"],
+            [["H"], "Hear this list spoken"],
+          ].map(([keys, label]) => (
+            <div key={label as string} className="flex flex-wrap items-baseline gap-2">
+              <dt className="flex gap-1">
+                {(keys as string[]).map((key) => (
+                  <span key={key} className="key">
+                    {key}
+                  </span>
+                ))}
+              </dt>
+              <dd className="text-[1rem] text-paper">{label as string}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className="panel mt-6 p-6" aria-labelledby="reset-settings-heading">

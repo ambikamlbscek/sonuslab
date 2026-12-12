@@ -15,6 +15,8 @@ export type Settings = {
   narration: NarrationEngine;
   earcons: boolean;
   haptics: boolean;
+  /** Soft clicks while typing in a text box. */
+  keyClicks: boolean;
   handsFree: boolean;
   volume: number;
   curtain: boolean;
@@ -27,6 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   narration: "app",
   earcons: true,
   haptics: true,
+  keyClicks: true,
   handsFree: false,
   volume: 0.7,
   curtain: false,

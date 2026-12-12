@@ -6,6 +6,7 @@ import { earcon } from "@/lib/feedback";
 import { speech } from "@/lib/speech";
 import { useSettings } from "@/lib/settings";
 import { useAnnouncer } from "./announcer";
+import { useKeyClicks } from "@/hooks/useKeyClicks";
 
 const NAV = [
   { href: "/", label: "Home", icon: Home },
@@ -180,11 +181,14 @@ function ScreenCurtain({ onExit }: { onExit: () => void }) {
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
+  const [, navigate] = useLocation();
   const { settings, update } = useSettings();
   const { announce, setLine } = useAnnouncer();
   const curtain = settings.curtain;
   const returnFocus = useRef<Element | null>(null);
   const [ready, setReady] = useState(false);
+
+  useKeyClicks();
 
   // Browsers only allow audio after a gesture; the first key or tap unlocks it.
   useEffect(() => {
@@ -211,7 +215,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      const typing = target?.closest?.("input, textarea, select, [contenteditable='true']") !== null;
+      const typing = Boolean(target?.closest?.("input, textarea, select, [contenteditable='true']"));
 
       if (event.key === "Escape") {
         if (speech.isSpeaking) {
@@ -235,12 +239,40 @@ export default function AppShell({ children }: { children: ReactNode }) {
             : "Curtain off. Visuals are back.",
           { assertive: true },
         );
+        return;
+      }
+
+      if (typing || event.ctrlKey || event.metaKey || event.altKey) return;
+
+      // 1 to 5 jump straight to a page, the way a radio dial has presets.
+      if (!settings.curtain && event.key >= "1" && event.key <= "5" && event.key.length === 1) {
+        const item = NAV[Number(event.key) - 1];
+        if (item) {
+          event.preventDefault();
+          navigate(item.href);
+        }
+        return;
+      }
+
+      if (event.key === "h" || event.key === "H" || event.key === "?") {
+        event.preventDefault();
+        const text =
+          "SonusLab shortcuts. In the tutor, hold space to talk, Enter for the next step, R to repeat a step, and Q for the quiz. Left and right arrows move between steps, up and down change the speed. In the lab, left and right choose a control and up and down change it. Escape stops speech anywhere. Shift C turns on the audio-only curtain. Press 1 to 5 to open Home, Tutor, Lab, Progress or Settings. Press H to hear this again.";
+        if (settings.narration === "screenreader" || !speech.supported) {
+          announce(text, { assertive: true });
+        } else {
+          void speech.speak(text, {
+            rate: settings.rate,
+            pauseMs: 500,
+            voiceURI: settings.voiceURI,
+          });
+        }
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [settings.curtain, update, announce]);
+  }, [settings, update, announce, navigate]);
 
   useEffect(() => {
     if (!curtain && returnFocus.current instanceof HTMLElement) {

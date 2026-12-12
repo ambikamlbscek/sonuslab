@@ -42,6 +42,7 @@ export const FALSE_FREQUENCY = 196.0;
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private noise: AudioBuffer | null = null;
   private volume = 0.7;
 
   /** Must be called from a user gesture at least once. Safe to call repeatedly. */
@@ -215,6 +216,101 @@ class AudioEngine {
             delay: index * 0.11,
           }),
         );
+        break;
+    }
+  }
+
+  /**
+   * A very short noise transient, the "tick" half of a keyboard click.
+   * Filtered differently per key so the keys stay tellable apart by ear.
+   */
+  private tick(options: {
+    gain: number;
+    duration: number;
+    highpass?: number;
+    lowpass?: number;
+    delay?: number;
+  }) {
+    const ctx = this.context();
+    if (!ctx || !this.master) return;
+    if (ctx.state === "suspended") void ctx.resume();
+
+    if (!this.noise) {
+      const length = Math.ceil(ctx.sampleRate * 0.04);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i += 1) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      this.noise = buffer;
+    }
+
+    const start = ctx.currentTime + (options.delay ?? 0);
+    const source = ctx.createBufferSource();
+    source.buffer = this.noise;
+
+    const filter = ctx.createBiquadFilter();
+    if (options.highpass) {
+      filter.type = "highpass";
+      filter.frequency.value = options.highpass;
+    } else {
+      filter.type = "lowpass";
+      filter.frequency.value = options.lowpass ?? 4000;
+    }
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.exponentialRampToValueAtTime(Math.max(0.0001, options.gain), start + 0.002);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + options.duration);
+
+    source.connect(filter);
+    filter.connect(env);
+    env.connect(this.master);
+    source.start(start);
+    source.stop(start + options.duration + 0.01);
+  }
+
+  /**
+   * Typing feedback. Quiet on purpose: it should feel like a keyboard under
+   * the fingers, not like another narrator competing with the lesson.
+   */
+  keyClick(kind: "char" | "space" | "backspace" | "enter" | "arrow") {
+    switch (kind) {
+      case "char": {
+        // A little pitch scatter so long typing does not become a drone.
+        const jitter = 1650 + Math.random() * 350;
+        this.tick({ gain: 0.035, duration: 0.014, highpass: 2200 });
+        this.tone({ frequency: jitter, duration: 0.018, type: "sine", gain: 0.022, attack: 0.001 });
+        break;
+      }
+      case "space":
+        this.tick({ gain: 0.04, duration: 0.024, lowpass: 1400 });
+        this.tone({ frequency: 262, duration: 0.03, type: "triangle", gain: 0.025, attack: 0.001 });
+        break;
+      case "backspace":
+        this.tick({ gain: 0.04, duration: 0.022, lowpass: 2000 });
+        this.tone({
+          frequency: 520,
+          glideTo: 360,
+          duration: 0.05,
+          type: "triangle",
+          gain: 0.022,
+          attack: 0.001,
+        });
+        break;
+      case "enter":
+        this.tone({ frequency: 659.25, duration: 0.04, type: "sine", gain: 0.04, attack: 0.001 });
+        this.tone({
+          frequency: 987.77,
+          duration: 0.06,
+          type: "sine",
+          gain: 0.03,
+          attack: 0.001,
+          delay: 0.035,
+        });
+        break;
+      case "arrow":
+        this.tone({ frequency: 1244.5, duration: 0.018, type: "sine", gain: 0.02, attack: 0.001 });
         break;
     }
   }
