@@ -8,6 +8,7 @@ import TutorPage from "./pages/Tutor";
 import LabPage from "./pages/Lab";
 import ProgressPage from "./pages/Progress";
 import SettingsPage from "./pages/Settings";
+import HelpPage from "./pages/Help";
 import NotFound from "./pages/NotFound";
 
 function Router() {
@@ -17,6 +18,7 @@ function Router() {
       <Route path="/tutor" component={TutorPage} />
       <Route path="/lab" component={LabPage} />
       <Route path="/progress" component={ProgressPage} />
+      <Route path="/help" component={HelpPage} />
       <Route path="/settings" component={SettingsPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

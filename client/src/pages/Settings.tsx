@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import { audio } from "@/lib/audio";
 import { earcon, signalTrue } from "@/lib/feedback";
 import { supportsVibration } from "@/lib/haptics";
 import { speech } from "@/lib/speech";
 import { useSettings } from "@/lib/settings";
 import { useAnnouncer } from "@/components/announcer";
+import ShortcutList from "@/components/ShortcutList";
 
 export default function SettingsPage() {
   const { settings, update, setRate, reset } = useSettings();
@@ -313,35 +315,11 @@ export default function SettingsPage() {
         </h2>
         <p className="mt-2 max-w-2xl text-[1rem] text-muted">
           Every control works without a mouse. Press <span className="key">H</span> anywhere to hear this
-          list spoken.
+          list spoken, or read the <Link href="/help" className="text-amber underline underline-offset-4">full help page</Link>.
         </p>
-        <dl className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {[
-            [["Space"], "Hold to talk in the tutor"],
-            [["Enter"], "Next step, or confirm an answer"],
-            [["Esc"], "Stop speech immediately"],
-            [["←", "→"], "Previous or next step"],
-            [["↑", "↓"], "Speech rate up or down"],
-            [["R"], "Repeat the current step"],
-            [["Q"], "Start the quick voice quiz"],
-            [["L"], "Listen for a spoken answer"],
-            [["S"], "Speak the lab result"],
-            [["1", "2", "3", "4", "5"], "Home, Tutor, Lab, Progress, Settings"],
-            [["Shift", "C"], "Audio-only curtain"],
-            [["H"], "Hear this list spoken"],
-          ].map(([keys, label]) => (
-            <div key={label as string} className="flex flex-wrap items-baseline gap-2">
-              <dt className="flex gap-1">
-                {(keys as string[]).map((key) => (
-                  <span key={key} className="key">
-                    {key}
-                  </span>
-                ))}
-              </dt>
-              <dd className="text-[1rem] text-paper">{label as string}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="mt-6">
+          <ShortcutList />
+        </div>
       </section>
 
       <section className="panel mt-6 p-6" aria-labelledby="reset-settings-heading">

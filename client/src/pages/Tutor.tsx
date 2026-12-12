@@ -568,6 +568,7 @@ export default function TutorPage() {
         onAnswerChange={setAnswer}
         onSubmit={() => submitAnswer(answer)}
         onListen={beginListening}
+        onRepeatQuestion={() => speakText(lesson.quiz[quizIndex].prompt)}
         listening={listening}
         interim={interim}
         micError={micError}

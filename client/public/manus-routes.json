@@ -4,6 +4,7 @@
     { "path": "/tutor", "title": "Voice tutor" },
     { "path": "/lab", "title": "Audio-haptic lab" },
     { "path": "/progress", "title": "Progress" },
+    { "path": "/help", "title": "Help" },
     { "path": "/settings", "title": "Settings" }
   ]
 }

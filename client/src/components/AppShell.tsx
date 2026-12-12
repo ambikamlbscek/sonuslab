@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { BarChart3, CircuitBoard, Home, Mic, Settings } from "lucide-react";
+import { BarChart3, CircleHelp, CircuitBoard, Home, Mic, Settings } from "lucide-react";
 import { audio } from "@/lib/audio";
 import { earcon } from "@/lib/feedback";
 import { speech } from "@/lib/speech";
@@ -14,6 +14,7 @@ const NAV = [
   { href: "/lab", label: "Lab", icon: CircuitBoard },
   { href: "/progress", label: "Progress", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/help", label: "Help", icon: CircleHelp },
 ];
 
 function Wordmark() {
@@ -67,7 +68,7 @@ function RailNav() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`group flex min-w-[3.3rem] flex-col items-center gap-0.5 rounded-2xl px-1.5 py-1.5 transition-colors sm:min-w-[4.5rem] sm:gap-1 sm:px-2 sm:py-2 lg:w-full lg:py-3 ${
+                className={`group flex min-w-[3.05rem] flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 transition-colors sm:min-w-[4.5rem] sm:gap-1 sm:px-2 sm:py-2 lg:w-full lg:py-3 ${
                   active ? "bg-amber/12 text-amber" : "text-muted hover:bg-amber/8 hover:text-paper"
                 }`}
               >
@@ -151,6 +152,15 @@ function ScreenCurtain({ onExit }: { onExit: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="curtain-title"
+        onKeyDown={(event) => {
+          // Enter on the dialog itself advances; on a button, the browser
+          // already activates it.
+          const target = event.target as HTMLElement | null;
+          if (event.key === "Enter" && !target?.closest?.("button, a")) {
+            event.preventDefault();
+            next();
+          }
+        }}
         className="w-full max-w-2xl rounded-panel border border-hairline bg-surface p-8 outline-none"
       >
         <p id="curtain-title" className="eyebrow">
@@ -242,10 +252,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (typing || event.ctrlKey || event.metaKey || event.altKey) return;
+      // A modal (the tour, the curtain) owns the keyboard while it is open.
+      const modalOpen = Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'));
+      if (typing || modalOpen || event.ctrlKey || event.metaKey || event.altKey) return;
 
-      // 1 to 5 jump straight to a page, the way a radio dial has presets.
-      if (!settings.curtain && event.key >= "1" && event.key <= "5" && event.key.length === 1) {
+      // 1 to 6 jump straight to a page, the way a radio dial has presets.
+      if (!settings.curtain && event.key >= "1" && event.key <= "6" && event.key.length === 1) {
         const item = NAV[Number(event.key) - 1];
         if (item) {
           event.preventDefault();
@@ -257,7 +269,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       if (event.key === "h" || event.key === "H" || event.key === "?") {
         event.preventDefault();
         const text =
-          "SonusLab shortcuts. In the tutor, hold space to talk, Enter for the next step, R to repeat a step, and Q for the quiz. Left and right arrows move between steps, up and down change the speed. In the lab, left and right choose a control and up and down change it. Escape stops speech anywhere. Shift C turns on the audio-only curtain. Press 1 to 5 to open Home, Tutor, Lab, Progress or Settings. Press H to hear this again.";
+          "SonusLab shortcuts. In the tutor, hold space to talk, Enter for the next step, R to repeat a step, and Q for the quiz. Left and right arrows move between steps, up and down change the speed. In the lab, left and right choose a control and up and down change it. Escape stops speech anywhere. Shift C turns on the audio-only curtain. Press 1 to 6 to open Home, Tutor, Lab, Progress, Settings or Help. Press H to hear this again.";
         if (settings.narration === "screenreader" || !speech.supported) {
           announce(text, { assertive: true });
         } else {

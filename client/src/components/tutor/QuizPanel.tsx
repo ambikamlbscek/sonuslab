@@ -1,4 +1,4 @@
-import { Mic, RotateCcw, Send } from "lucide-react";
+import { Mic, RotateCcw, Send, Volume2 } from "lucide-react";
 import type { Evaluation, QuizQuestion } from "@/lib/content";
 
 type QuizPanelProps = {
@@ -11,6 +11,7 @@ type QuizPanelProps = {
   onAnswerChange: (value: string) => void;
   onSubmit: () => void;
   onListen: () => void;
+  onRepeatQuestion: () => void;
   listening: boolean;
   interim: string;
   micError: string;
@@ -29,6 +30,7 @@ export default function QuizPanel({
   onAnswerChange,
   onSubmit,
   onListen,
+  onRepeatQuestion,
   listening,
   interim,
   micError,
@@ -144,9 +146,13 @@ export default function QuizPanel({
             {index + 1 >= total ? "Finish quiz" : "Next question"}
             <span className="key ml-1 border-ink/40 text-ink">Enter</span>
           </button>
+          <button type="button" className="btn" onClick={onRepeatQuestion}>
+            <Volume2 aria-hidden="true" size={16} />
+            Hear the question again
+          </button>
           <button type="button" className="btn" onClick={onListen} disabled={listening}>
             <RotateCcw aria-hidden="true" size={16} />
-            Listen again
+            Answer again by voice
           </button>
           <p className="text-[1rem] text-muted">
             {strongCount} strong {strongCount === 1 ? "answer" : "answers"} so far.

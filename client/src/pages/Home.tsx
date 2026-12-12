@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
+import Tour from "@/components/Tour";
 import { useProgress, progressSummary } from "@/lib/progress";
 import { useSettings } from "@/lib/settings";
+import { hasSeenWelcome, markWelcomed } from "@/lib/tour";
 import { useNarrate } from "@/hooks/useNarrate";
 
 const ZONES = [
@@ -29,6 +32,8 @@ export default function HomePage() {
   const progress = useProgress();
   const { settings } = useSettings();
   const narrate = useNarrate();
+  const [tourOpen, setTourOpen] = useState(false);
+  const [welcomed, setWelcomed] = useState(() => hasSeenWelcome());
   const recent = Object.values(progress.lessons)
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, 3);
@@ -52,11 +57,49 @@ export default function HomePage() {
           <Link href="/lab" className="btn">
             Try the lab
           </Link>
-          <Link href="/settings" className="btn btn-quiet">
-            Adjust speech and sound
-          </Link>
+          {welcomed && (
+            <button type="button" className="btn" onClick={() => setTourOpen(true)} disabled={tourOpen}>
+              Take the one-minute tour
+            </button>
+          )}
         </div>
+        <p className="mt-5 text-[1rem] text-muted">
+          New to all this?{" "}
+          <Link href="/help" className="text-amber underline underline-offset-4">
+            The help page
+          </Link>{" "}
+          has a three-step start and every shortcut. Press <span className="key">H</span> to hear
+          them. Nothing here needs a mouse.
+        </p>
       </header>
+
+      {!welcomed && (
+        <section className="panel mt-10 p-6 sm:p-8" aria-labelledby="welcome-heading">
+          <p className="eyebrow">First time here</p>
+          <h2 id="welcome-heading" className="mt-3 font-display text-2xl font-semibold">
+            Want a quick walk through?
+          </h2>
+          <p className="mt-2 max-w-2xl text-[1.05rem] text-muted">
+            One minute, five stops, spoken aloud: the tutor, the lab, the audio-only curtain and the
+            three keys that do most of the work. You can stop at any point.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className="btn btn-primary" onClick={() => setTourOpen(true)}>
+              Take the tour
+            </button>
+            <button
+              type="button"
+              className="btn btn-quiet"
+              onClick={() => {
+                markWelcomed();
+                setWelcomed(true);
+              }}
+            >
+              Skip for now
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="mt-14 border-t border-hairline" aria-labelledby="zones-heading">
         <h2 id="zones-heading" className="sr-only">
@@ -156,6 +199,15 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {tourOpen && (
+        <Tour
+          onClose={() => {
+            setTourOpen(false);
+            setWelcomed(true);
+          }}
+        />
+      )}
     </div>
   );
 }
